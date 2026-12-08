@@ -1,0 +1,29 @@
+# 数据与模型（体积过大，不提交）
+*.zip
+*.csv
+*.tar.gz
+*.bin
+ownthink_knowledge_graph.csv
+_data/
+Data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# 生成的中间文件
+Files/*.txt.tmp
+*.log
+
+# IDE / 系统
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
