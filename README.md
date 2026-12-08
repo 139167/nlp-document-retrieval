@@ -1,6 +1,6 @@
 # NLP Document Retrieval · 文献检索方案对比
 
-同一个问题——**给定关键词，从文献库里找出最相关的文档**——我先后试了 6 种实现。这个仓库保留了完整的过程，包括走不通的方案。
+同一个问题——**给定关键词，从文献库里找出最相关的文档**——我先后试了 5 种检索思路，外加一条 Word 文档预处理管线。这个仓库保留了完整的过程，包括走不通的方案。
 
 当时的目标是为一个研学项目做文献检索工具：手上有几十篇 doc/docx 文献，希望能像搜索引擎一样按语义找出相关篇目。
 
@@ -28,7 +28,7 @@ scores = nn.Linear(input_size, N)(query_vector)            # 输出 N 个分数
 
 把一个向量复制 N 份喂进线性层，每一维输出都是**输入的同一个加权和**——和文档毫无关系，也和 query 无关，纯粹是参数的偏置。它永远输出同一组分数。
 
-**词表索引错位。** `linear_scorer_attempt.py` 里 `query_vector` 的长度是词表大小，却拿文档下标 `i` 去索引，维度根本对不上，跑不通。
+**词表索引错位。** `linear_scorer_attempt.py` 里 `query_vector` 的长度开成了词表大小，填的时候却拿**文档下标** `i` 去索引（`query_vector[i] += 1`）。语义上完全错位——词表维度里被塞进了文档频次；而且文档数一旦超过词表大小还会直接越界。它不报错，但输出的分数没有意义。
 
 这两次失败促成了 `tfidf_search.py`——**先跑通一个能解释的基线，再谈花哨的模型**。
 
@@ -53,7 +53,7 @@ scores = nn.Linear(input_size, N)(query_vector)            # 输出 N 个分数
 ## 运行
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt      # 只装 TF-IDF 基线需要的三个库
 
 # 推荐从基线开始
 python src/tfidf_search.py
@@ -63,7 +63,9 @@ python src/tfidf_search.py
 python src/preprocess.py
 ```
 
-`preprocess.py` 用了 `win32com.client` 调 Word，**只有 Windows 能跑**；其他平台可以换成 LibreOffice 的 `soffice --convert-to docx`。
+跑 GPT-2 那两个文件要额外装 `torch` + `transformers`，并会下载约 500 MB 的权重——它们只是失败的尝试，不建议为了跑通去装。需要的包都写在 `requirements.txt` 的注释里。
+
+`preprocess.py` 用了 `win32com.client` 调 Word，**只有 Windows 能跑**；其他平台可以换成 LibreOffice 的 `soffice --convert-to docx`。它还需要 `python-docx` 和 `python-magic`。
 
 ---
 
